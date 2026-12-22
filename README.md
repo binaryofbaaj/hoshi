@@ -10,7 +10,7 @@ hoshi shows the real sky above you right now: the stars at their real colours an
 
 ## Install
 
-**macOS 13 or later**, Apple Silicon or Intel:
+**macOS 13 or later**, Apple Silicon or Intel, in Terminal:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/binaryofbaaj/hoshi/main/install.sh | sh
@@ -18,9 +18,15 @@ hoshi --city Kyoto        # once, with your own city
 hoshi
 ```
 
-**From source:** `git clone https://github.com/binaryofbaaj/hoshi && cd hoshi && make install`
+**Windows 10 or 11**, in PowerShell or Windows Terminal:
 
-**Uninstall:** `rm ~/.local/bin/hoshi && rm -rf ~/.config/hoshi`
+```powershell
+irm https://raw.githubusercontent.com/binaryofbaaj/hoshi/main/install.ps1 | iex
+```
+
+**From source:** `git clone https://github.com/binaryofbaaj/hoshi && cd hoshi && make install` (on Windows, with [Swift](https://www.swift.org/install/windows/) installed: `.\build.ps1`)
+
+**Uninstall:** `rm ~/.local/bin/hoshi && rm -rf ~/.config/hoshi` (on Windows: `Remove-Item -Recurse $env:LOCALAPPDATA\Programs\hoshi`)
 
 ## Use
 
@@ -61,4 +67,5 @@ Positions come from low-precision orbital formulas (Paul Schlyter's), good to wi
 make            # .build/hoshi
 make install    # ~/.local/bin/hoshi
 make dist       # universal release package: dist/hoshi-macos.tar.gz
+.\build.ps1 -Package   # Windows release package: dist\hoshi-windows-x64.zip
 ```

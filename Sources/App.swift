@@ -35,6 +35,7 @@ private func header(_ c: inout Canvas, place: Place, date: Date, facing: Double,
     """
 
     static func main() {
+        Console.setup()
         Place.app = "hoshi"
         var args = Array(CommandLine.arguments.dropFirst())
         if args.contains("--help") || args.contains("-h") { print(usage); return }
@@ -68,9 +69,9 @@ private func header(_ c: inout Canvas, place: Place, date: Date, facing: Double,
         guard args.isEmpty else { fail(usage) }
 
         let env = ProcessInfo.processInfo.environment
-        let tty = isatty(STDOUT_FILENO) == 1
+        let tty = Console.stdoutIsTTY
         let color = env["NO_COLOR"] == nil && (tty || env["FORCE_COLOR"] != nil)
-        if once || !tty || isatty(STDIN_FILENO) != 1 {
+        if once || !tty || !Console.stdinIsTTY {
             var (w, h) = tty ? terminalSize() : (110, 34)
             if let c = env["COLUMNS"].flatMap(Int.init), let l = env["LINES"].flatMap(Int.init) { (w, h) = (c, l) }
             var c = Scene.draw(w: w, h: h - 1, date: start, latitude: place.latitude, longitude: place.longitude, facing: facing,
@@ -80,9 +81,7 @@ private func header(_ c: inout Canvas, place: Place, date: Date, facing: Double,
             return
         }
 
-        signal(SIGINT) { _ in quitFlag = 1 }
-        signal(SIGTERM) { _ in quitFlag = 1 }
-        signal(SIGHUP) { _ in quitFlag = 1 }
+        Console.onQuit { _ in quitFlag = 1 }
         let terminal = Terminal()
         terminal.open()
         defer { terminal.close() }
@@ -118,7 +117,7 @@ private func header(_ c: inout Canvas, place: Place, date: Date, facing: Double,
                                settings: settings, t: t, meteor: meteor)
             header(&c, place: place, date: simulated, facing: facing, speed: speed, live: true)
             write(clear + "\u{1b}[H" + c.render(color: color))
-            usleep(80_000)
+            Console.sleep(80_000)
         }
     }
 
